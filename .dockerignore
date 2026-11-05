@@ -8,4 +8,3 @@ test-results/*
 unbound/testdata/*
 .venv/*
 frontend/node_modules
-frontend/dist
