@@ -1639,7 +1639,7 @@ class TlsPqKexSupport(Subtest):
         self.tech_data = "detail tech data no"
 
     def result_na_no_tls_1_3(self):
-        self._status(STATUS_NOT_TESTED)
+        self._status(STATUS_NOTICE)
         self.verdict = f"detail {self._label} tls pq-kex-support verdict na-no-tls-1-3"
         self.tech_data = "detail tech data not-applicable"
 
