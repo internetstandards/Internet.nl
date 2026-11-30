@@ -33,8 +33,6 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
       swig \
       # uv installs into /usr, which needs a python3 executable there
       python3 \
-      # git fetches the sslyze pin over HTTPS, in build-app-deps
-      ca-certificates \
       # unbound dependencies
       ccache \
       flex \
@@ -63,11 +61,6 @@ RUN --mount=type=cache,target=/var/cache/ccache,sharing=locked \
 RUN make install
 
 FROM build-deps AS build-app-deps
-
-# git is needed by uv to fetch the sslyze git pin.
-RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
-  --mount=type=cache,target=/var/lib/apt,sharing=locked \
-    apt update && apt install -yqq --no-install-recommends git
 
 COPY pyproject.toml /source/
 COPY uv.lock /source/

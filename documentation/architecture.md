@@ -32,7 +32,7 @@ The checks can be split in inbound (connection test) and outbound (web, mail):
 
 * Outbound checks: the test is performed by making outbound connections for
   DNS, TLS and HTTP(S). The code needs IPv4 and IPv6 connectivity, a DNS resolver,
-  our custom nassl, and a standard `ldns-dane`.
+  nassl, and a standard `ldns-dane`.
 * Inbound checks: the test is performed by getting the browser to make various
   HTTP requests to check connectivity. This requires a custom unbound install
   serving specific zones, and a more complex webserver config.
