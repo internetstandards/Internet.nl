@@ -4,6 +4,7 @@ msgstr ""
 
 msgid "article .index"
 msgstr ""
+"release-1.12\n"
 "gistc-meeting-apr-2026\n"
 "release-1.11\n"
 "punktum-dk-contribution\n"
