@@ -66,7 +66,6 @@ with Diagram("Dockerfile", show=False, direction="LR", outformat=["png"], graph_
             source_image = DockerHub("_/debian"),
 
         vendor_unbound = File("vendor/unbound")
-        vendor_openssl = File("vendor/openssl-*")
         requirements = File("requirements.txt")
         requirements_dev = File("requirements-dev.txt")
         unbound_zones = File("unbound/test-ns*.zone")

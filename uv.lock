@@ -976,7 +976,7 @@ requires-dist = [
     { name = "service-identity" },
     { name = "setuptools-rust" },
     { name = "setuptools-scm" },
-    { name = "sslyze", git = "https://github.com/nabla-c0d3/sslyze?rev=e57445e771979b364c10c53dfd19fe3fed064798" },
+    { name = "sslyze", specifier = ">=7,<8" },
     { name = "statshog" },
     { name = "uwsgi" },
     { name = "wheel" },
@@ -2076,14 +2076,18 @@ wheels = [
 
 [[package]]
 name = "sslyze"
-version = "6.3.1"
-source = { git = "https://github.com/nabla-c0d3/sslyze?rev=e57445e771979b364c10c53dfd19fe3fed064798#e57445e771979b364c10c53dfd19fe3fed064798" }
+version = "7.0.0"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
     { name = "dnspython" },
     { name = "nassl" },
     { name = "pydantic" },
     { name = "tls-parser" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/3b/fd/863e0b4e6e6b4559ded8d93c680984ba95884c398cf671942928513da2c9/sslyze-7.0.0.tar.gz", hash = "sha256:84bd14f9478fb7eedee274ac9c0488b4491439e9c16971f8f20f2c3dcec6c30f", size = 1014294, upload-time = "2026-11-29T08:42:55.491Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d3/0a/fa7bf046cf165fc6e5a334bed79c4bb7a96f3300ff97865643a0e5cdc94d/sslyze-7.0.0-py3-none-any.whl", hash = "sha256:6ebfcba494e050b252bc8ce19a59ef3fa53d166fe43b9d1ffd07a508d1e8f2d9", size = 1041093, upload-time = "2026-11-29T08:42:54.063Z" },
 ]
 
 [[package]]
