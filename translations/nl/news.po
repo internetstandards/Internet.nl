@@ -4,6 +4,7 @@ msgstr ""
 
 msgid "article .index"
 msgstr ""
+"release-1.12\n"
 "api-user-meeting-jun-2026\n"
 "plis-meeting-jun-2026\n"
 "plis-meeting-mar-2026\n"
