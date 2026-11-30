@@ -1,5 +1,44 @@
 # Change Log
 
+## 1.12.0
+
+_Compared to the latest 1.11 release._
+
+### Feature changes
+
+- A test for [post-quantum hybrid key exchange](https://github.com/internetstandards/Internet.nl/issues/1640)
+  was added for web and mail. This checks whether the server supports ML-KEM hybrid
+  key exchange groups from the NCSC 2025 TLS guidelines.
+  This test is not required, i.e. does not affect scoring.
+- Invalid DANE on web servers [now has score impact](https://github.com/internetstandards/Internet.nl/issues/2027)
+  and results in a failure. Note that missing DANE on web is still only informational.
+- The DMARC parser now [accepts records without a separator after the version tag](https://github.com/internetstandards/Internet.nl/pull/2200).
+- 
+### Bug fixes
+
+- Fixed [DANE and CAA being reported as absent in the mail test](https://github.com/internetstandards/Internet.nl/issues/2179)
+  when the certificate could not be tested.
+
+### Significant internal changes
+
+- Upgraded to nassl 7 and sslyze 7, with OpenSSL 4.0.0.
+- [Reduced the number of TLS connections](https://github.com/internetstandards/Internet.nl/issues/2031) further.
+- Example domains in the test input fields are now [translatable](https://github.com/internetstandards/Internet.nl/issues/1844).
+- Docker images now build natively on arm64.
+
+### Deployment changes
+
+- Metrics exporters can optionally be exposed for [external monitoring](https://github.com/internetstandards/Internet.nl/blob/main/documentation/Docker-metrics.md#external-monitoring).
+- The periodic test timeout and runtime alert thresholds are now configurable.
+
+### API changes
+
+This release has API version 2.8.0.
+
+- `pq_kex_support` was added to the TLS details, with values: `supported` (good),
+  `not_supported` (notice), `na_no_tls_1_3` (not_tested), `unknown` (not_tested).
+- `pq_kex_supported_groups` was added to the TLS details, listing the supported post-quantum hybrid key exchange groups.
+
 ## 1.11.9
 
 - Replace Cymru with RISwhois for IP->ASN in RPKI test ([#1941](https://github.com/internetstandards/Internet.nl/issues/1941)).
