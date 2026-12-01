@@ -13,7 +13,7 @@ _Compared to the latest 1.11 release._
 - Invalid DANE on web servers [now has score impact](https://github.com/internetstandards/Internet.nl/issues/2027)
   and results in a failure. Note that missing DANE on web is still only informational.
 - The DMARC parser now [accepts records without a separator after the version tag](https://github.com/internetstandards/Internet.nl/pull/2200).
-- 
+
 ### Bug fixes
 
 - Fixed [DANE and CAA being reported as absent in the mail test](https://github.com/internetstandards/Internet.nl/issues/2179)
