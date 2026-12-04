@@ -59,7 +59,8 @@ configure_letsencrypt() {
     /opt/certbot/bin/certbot certonly --webroot \
       -n \
       --webroot-path /var/www/internet.nl \
-      --rsa-key-size 4096 \
+      --rsa-key-size 3072 \
+      --elliptic-curve secp384r1 \
       --agree-tos \
       --force-renewal \
       --post-hook "nginx -s reload" \
@@ -89,7 +90,8 @@ configure_letsencrypt() {
     /opt/certbot/bin/certbot certonly --webroot \
       -n \
       --webroot-path /var/www/internet.nl \
-      --rsa-key-size 4096 \
+      --rsa-key-size 3072 \
+      --elliptic-curve secp384r1 \
       --agree-tos \
       --force-renewal \
       --post-hook "nginx -s reload" \
