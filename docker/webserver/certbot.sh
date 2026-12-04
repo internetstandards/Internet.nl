@@ -18,6 +18,9 @@ if [ ! -z $CERTBOT_SERVER ]; then
   server="--server=$CERTBOT_SERVER"
 fi
 
+if [ ! -z $CERTBOT_PREFERRED_PROFILE ]; then
+  preferred_profile="--preferred-profile=$CERTBOT_PREFERRED_PROFILE"
+fi
 
 if [ ! -z $CERTBOT_EAB_KID ]; then
   eab_kid="--eab-kid=$CERTBOT_EAB_KID"
@@ -67,6 +70,7 @@ configure_letsencrypt() {
       $staging \
       $email \
       $server \
+      $preferred_profile \
       $eab_kid \
       $eab_hmac_key \
       --cert-name $domain \
@@ -97,6 +101,7 @@ configure_letsencrypt() {
       $staging \
       $email \
       $server \
+      $preferred_profile \
       $eab_kid \
       $eab_hmac_key \
       --cert-name $domain \
