@@ -117,6 +117,11 @@ SSLYZE_SCAN_COMMANDS = {
     ScanCommand.TLS_COMPRESSION,
     ScanCommand.SESSION_RENEGOTIATION,
 }
+# All TLS 1.3 connections use the 4.0.0 build: it is the only one that offers the hybrid
+# ML-KEM groups, so servers that accept nothing else are still found. Its client
+# extends the 1.1.1 one, so the 1.1.1-only calls (set_ciphersuites etc.) keep working.
+TLS_1_3_OPENSSL_VERSION = OpenSslVersionEnum.OPENSSL_4_0_0
+
 # HTTPS-only. TLS_1_3_EARLY_DATA sends an HTTP GET that breaks SMTP (#2055).
 SSLYZE_WEB_SCAN_COMMANDS = {ScanCommand.TLS_1_3_EARLY_DATA}
 # Some servers ignore ciphers past the 64th in a ClientHello, others reject overly
@@ -1068,7 +1073,8 @@ def find_most_preferred_cipher_suite(
 ) -> CipherSuite:
     suite_names = [suite.openssl_name for suite in cipher_suites]
 
-    # The connection below uses the 1.1.1 build, which silently ignores cipher names it does not know.
+    # The connection below uses the 1.1.1 build (4.0.0 for TLS 1.3), which silently ignores cipher names
+    # it does not know.
     # Suites only the 1.0.2 build offers (static DH/ECDH, single DES, EXPORT) are left out of the order test.
     # This leaves a small set of obscure cipher order violations undetected.
     unavailable_suites = [
@@ -1081,7 +1087,10 @@ def find_most_preferred_cipher_suite(
         )
 
     ssl_connection = server_connectivity_info.get_preconfigured_tls_connection(
-        override_tls_version=tls_version, openssl_version=OpenSslVersionEnum.OPENSSL_1_1_1
+        override_tls_version=tls_version,
+        openssl_version=(
+            TLS_1_3_OPENSSL_VERSION if tls_version == TlsVersionEnum.TLS_1_3 else OpenSslVersionEnum.OPENSSL_1_1_1
+        ),
     )
     _set_cipher_suite_string(tls_version, ":".join(suite_names), ssl_connection.ssl_client)
 
@@ -1167,7 +1176,7 @@ def _cipher_candidates_by_openssl_version(
                 candidates.append(_cipher_by_openssl_name(tls_version, name))
             except ValueError:
                 log.critical(f"TLS 1.3 probe cipher {name!r} not found in sslyze's repository, skipping")
-        return [(OpenSslVersionEnum.OPENSSL_1_1_1, candidates)]
+        return [(TLS_1_3_OPENSSL_VERSION, candidates)]
 
     all_candidates = list(retrieve_all_available_cipher_suites(tls_version))
 
@@ -1311,12 +1320,16 @@ def check_supported_tls_versions(
     ems_evaluation = TLSExtendedMasterSecretEvaluation()
     for tls_version in TlsVersionEnum:
         requires_legacy_openssl = tls_version not in [TlsVersionEnum.TLS_1_2, TlsVersionEnum.TLS_1_3]
+        if tls_version == TlsVersionEnum.TLS_1_3:
+            openssl_version = TLS_1_3_OPENSSL_VERSION
+        elif requires_legacy_openssl:
+            openssl_version = OpenSslVersionEnum.OPENSSL_1_0_2
+        else:
+            openssl_version = OpenSslVersionEnum.OPENSSL_1_1_1
 
         ssl_connection = server_connectivity_info.get_preconfigured_tls_connection(
             override_tls_version=tls_version,
-            openssl_version=(
-                OpenSslVersionEnum.OPENSSL_1_0_2 if requires_legacy_openssl else OpenSslVersionEnum.OPENSSL_1_1_1
-            ),
+            openssl_version=openssl_version,
         )
         try:
             ssl_connection.connect()
