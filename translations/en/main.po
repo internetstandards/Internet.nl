@@ -394,6 +394,9 @@ msgstr "Test your email"
 msgid "base test mail placeholder"
 msgstr "example.org"
 
+msgid "base test mail sublabel"
+msgstr "How modern is your mail provider?"
+
 msgid "base test mail text"
 msgstr "Modern address? Anti-phishing? Secure transport? Route authorisation?"
 
@@ -451,6 +454,9 @@ msgstr "Test your website"
 
 msgid "base test website placeholder"
 msgstr "example.org"
+
+msgid "base test website sublabel"
+msgstr "Is your website up to date?"
 
 msgid "base test website text"
 msgstr ""
