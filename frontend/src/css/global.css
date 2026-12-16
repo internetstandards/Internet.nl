@@ -379,3 +379,21 @@ hgroup {
     display: none !important;
   }
 }
+
+/* MARK: REDUCED MOTION
+   Catch-all for users who prefer reduced motion: transitions and animations
+   that are not wrapped in a `prefers-reduced-motion: no-preference` block
+   still run (nearly) instantly instead of animating. */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+}
