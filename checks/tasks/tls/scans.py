@@ -20,9 +20,10 @@ from django.conf import settings
 from dns.name import EmptyLabel
 from dns.resolver import NXDOMAIN, NoAnswer, NoNameservers, LifetimeTimeout
 from nassl.errors import OpenSSLError
-from nassl.ephemeral_key_info import OpenSslEvpPkeyEnum
+from nassl.ephemeral_key_info import OpenSslEvpPkeyEnum, OpenSslGroupNameEnum
 from nassl.base_ssl_client import BaseSslClient, ClientCertificateRequested
 from nassl.openssl_1_1_1.ssl_client import OpenSslDigestNidEnum
+from nassl.openssl_4_0_0.ssl_client import SslClient_OpenSSL_4_0_0
 from sslyze import (
     ScanCommand,
     ServerScanRequest,
@@ -53,7 +54,7 @@ from sslyze.plugins.certificate_info._certificate_utils import (
 from sslyze.plugins.openssl_cipher_suites._test_cipher_suite import CipherSuiteAcceptedByServer
 from sslyze.plugins.openssl_cipher_suites.cipher_suites import retrieve_all_available_cipher_suites
 from sslyze.plugins.supported_groups_plugin import _test_pq_or_ffdh_group
-from sslyze.connection_helpers.tls_connection import OpenSslVersionEnum
+from sslyze.connection_helpers.tls_connection import OpenSslVersionEnum, SslConnection
 from sslyze.server_connectivity import ServerConnectivityInfo
 
 from checks import scoring
@@ -103,6 +104,18 @@ def _set_cipher_suite_string(tls_version: TlsVersionEnum, cipher_suite_str: str,
         ssl_client.set_cipher_list(cipher_suite_str)
 
 
+def _get_tls_connection(
+    server_conn_info: ServerConnectivityInfo, tls_version: TlsVersionEnum, openssl_version: OpenSslVersionEnum
+) -> SslConnection:
+    ssl_connection = server_conn_info.get_preconfigured_tls_connection(
+        override_tls_version=tls_version, openssl_version=openssl_version
+    )
+    if tls_version == TlsVersionEnum.TLS_1_3:
+        assert isinstance(ssl_connection.ssl_client, SslClient_OpenSSL_4_0_0)
+        ssl_connection.ssl_client.set_groups_list(TLS_1_3_GROUPS)
+    return ssl_connection
+
+
 def _cipher_by_openssl_name(tls_version: TlsVersionEnum, openssl_name: str) -> CipherSuite:
     for cipher in retrieve_all_available_cipher_suites(tls_version):
         if cipher.openssl_name == openssl_name:
@@ -117,10 +130,17 @@ SSLYZE_SCAN_COMMANDS = {
     ScanCommand.TLS_COMPRESSION,
     ScanCommand.SESSION_RENEGOTIATION,
 }
-# All TLS 1.3 connections use the 4.0.0 build: it is the only one that offers the hybrid
-# ML-KEM groups, so servers that accept nothing else are still found. Its client
-# extends the 1.1.1 one, so the 1.1.1-only calls (set_ciphersuites etc.) keep working.
+# TLS 1.3 connections use the 4.0.0 build, the only one with the hybrid ML-KEM groups.
+# Classical groups come first, so the ClientHello carries one X25519 key share, as with the 1.1.1 build.
 TLS_1_3_OPENSSL_VERSION = OpenSslVersionEnum.OPENSSL_4_0_0
+TLS_1_3_GROUPS = [
+    OpenSslGroupNameEnum.x25519,
+    OpenSslGroupNameEnum.secp256r1,
+    OpenSslGroupNameEnum.x448,
+    OpenSslGroupNameEnum.secp521r1,
+    OpenSslGroupNameEnum.secp384r1,
+    *PQ_KEX_GROUPS_GOOD,
+]
 
 # HTTPS-only. TLS_1_3_EARLY_DATA sends an HTTP GET that breaks SMTP (#2055).
 SSLYZE_WEB_SCAN_COMMANDS = {ScanCommand.TLS_1_3_EARLY_DATA}
@@ -1073,8 +1093,7 @@ def find_most_preferred_cipher_suite(
 ) -> CipherSuite:
     suite_names = [suite.openssl_name for suite in cipher_suites]
 
-    # The connection below uses the 1.1.1 build (4.0.0 for TLS 1.3), which silently ignores cipher names
-    # it does not know.
+    # The connection below uses the 1.1.1 build, which silently ignores cipher names it does not know.
     # Suites only the 1.0.2 build offers (static DH/ECDH, single DES, EXPORT) are left out of the order test.
     # This leaves a small set of obscure cipher order violations undetected.
     unavailable_suites = [
@@ -1086,11 +1105,10 @@ def find_most_preferred_cipher_suite(
             f" {server_connectivity_info.server_location.hostname} due to mix of required OpenSSL versions"
         )
 
-    ssl_connection = server_connectivity_info.get_preconfigured_tls_connection(
-        override_tls_version=tls_version,
-        openssl_version=(
-            TLS_1_3_OPENSSL_VERSION if tls_version == TlsVersionEnum.TLS_1_3 else OpenSslVersionEnum.OPENSSL_1_1_1
-        ),
+    ssl_connection = _get_tls_connection(
+        server_connectivity_info,
+        tls_version,
+        TLS_1_3_OPENSSL_VERSION if tls_version == TlsVersionEnum.TLS_1_3 else OpenSslVersionEnum.OPENSSL_1_1_1,
     )
     _set_cipher_suite_string(tls_version, ":".join(suite_names), ssl_connection.ssl_client)
 
@@ -1250,10 +1268,7 @@ def _attempt_connect_with_cipher_string(
     on nassl protocol anomalies (sslyze signalled an accepted handshake but exposed
     no cipher name).
     """
-    ssl_connection = server_conn_info.get_preconfigured_tls_connection(
-        override_tls_version=tls_version,
-        openssl_version=openssl_version,
-    )
+    ssl_connection = _get_tls_connection(server_conn_info, tls_version, openssl_version)
 
     try:
         _set_cipher_suite_string(tls_version, cipher_suite_str, ssl_connection.ssl_client)
@@ -1327,10 +1342,7 @@ def check_supported_tls_versions(
         else:
             openssl_version = OpenSslVersionEnum.OPENSSL_1_1_1
 
-        ssl_connection = server_connectivity_info.get_preconfigured_tls_connection(
-            override_tls_version=tls_version,
-            openssl_version=openssl_version,
-        )
+        ssl_connection = _get_tls_connection(server_connectivity_info, tls_version, openssl_version)
         try:
             ssl_connection.connect()
             supported_tls_versions.append(tls_version)
