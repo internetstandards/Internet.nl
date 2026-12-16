@@ -1,5 +1,9 @@
 # Change Log
 
+## 1.12.2
+
+- Various content updates and fixes.
+
 ## 1.12.1
 
 - Small content updates.
