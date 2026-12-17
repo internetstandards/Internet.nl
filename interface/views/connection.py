@@ -445,7 +445,7 @@ def jsonp(func):
         cb = request.GET.get("callback")
         if not cb or not re.search(r"^jQuery\d+_\d+$", cb):
             return resp  # no valid callback, return as JSON (removing this re-introduces XSS)
-        resp["Content-Type"] = "application/javascript"
+        resp["Content-Type"] = "text/javascript"
         resp.content = f"{cb}({resp.content.decode()})"
         return resp
 

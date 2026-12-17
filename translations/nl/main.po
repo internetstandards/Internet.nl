@@ -2732,7 +2732,7 @@ msgstr ""
 
 msgid "detail web appsecpriv http-x-content-type exp"
 msgstr ""
-"We testen of je webserver een HTTP header voor `X-Content-Type-Options` aanbiedt. Met deze HTTP header kan je webbrowsers laten weten dat zij geen 'MIME type sniffing' mogen uitvoeren en altijd het `Content-Type` zoals gedeclareerd door jouw webserver moeten volgen. De enige geldige waarde voor deze HTTP header is `nosniff`. Indien actief, dan zal een browser verzoeken voor `style` en `script` blokkeren als deze geen corresponderende `Content-Type` (dat wil zeggen `text/css` of een 'Javascript MIME type' zoals `application/javascript`) hebben.\n"
+"We testen of je webserver een HTTP header voor `X-Content-Type-Options` aanbiedt. Met deze HTTP header kan je webbrowsers laten weten dat zij geen 'MIME type sniffing' mogen uitvoeren en altijd het `Content-Type` zoals gedeclareerd door jouw webserver moeten volgen. De enige geldige waarde voor deze HTTP header is `nosniff`. Indien actief, dan zal een browser verzoeken voor `style` en `script` blokkeren als deze geen corresponderende `Content-Type` (dat wil zeggen `text/css` of een 'Javascript MIME type' zoals `text/javascript`) hebben.\n"
 "\n"
 "'MIME type sniffing' is een techniek waarbij de browser de inhoud van een bestand scant om te bepalen wat het formaat van het bestand is, ongeacht het door de webserver gedeclareerde `Content-Type`. Deze techniek is kwetsbaar voor de zogenaamde 'MIME confusion attack' waarbij de aanvaller de content van een bestand zodanig manipuleert dat de browser deze behandelt als een andere `Content-Type`, zoals een executeerbaar bestand.\n"
 "\n"
