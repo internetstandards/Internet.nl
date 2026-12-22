@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import socket
 from timeit import default_timer as timer
+from urllib.parse import unquote_to_bytes, urlsplit, urlunsplit
 
 import requests
 import urllib3
@@ -23,6 +24,32 @@ class NoIpError(Exception):
     pass
 
 
+def _normalize_redirect_url(url: str) -> str:
+    """
+    Convert the hostname of a redirect target to its ASCII (punycode) form when it
+    contains percent-encoded or non-ASCII labels.
+
+    RFC 3986 allows pct-encoded characters in a reg-name, and browsers send the
+    decoded IDN labels to the DNS resolver. Requests does not decode non-ASCII
+    percent escapes, so a redirect to such a host would fail to resolve (#2214).
+    """
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return url
+    host = parts.hostname
+    if not host or ":" in host or (host.isascii() and "%" not in host):
+        return url
+    try:
+        ascii_host = unquote_to_bytes(host).decode("utf-8").encode("idna").decode("ascii")
+    except (UnicodeError, ValueError):
+        return url
+    userinfo, at, hostport = parts.netloc.rpartition("@")
+    _, colon, port = hostport.partition(":")
+    netloc = f"{userinfo}{at}{ascii_host}{colon}{port}"
+    return urlunsplit(parts._replace(netloc=netloc))
+
+
 def _do_request(args, headers, kwargs, session, url):
     """
     This small wrapper helps with handling of redirects.
@@ -40,7 +67,7 @@ def _do_request(args, headers, kwargs, session, url):
         headers.pop("Host", None)
         initial_response = response
         response = session.get(
-            initial_response.next.url,
+            _normalize_redirect_url(initial_response.next.url),
             headers=headers,
             stream=True,
             allow_redirects=True,
